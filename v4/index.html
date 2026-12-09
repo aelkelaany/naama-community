@@ -828,7 +828,7 @@ document.addEventListener('pointermove',function(ev){if(!drag)return;var e=docum
 document.addEventListener('pointerup',function(){drag=null})})();
 function doReload(){if(window.__reloadHook)return window.__reloadHook();location.reload()}
 ACT.resetAll=function(){confirmModal({title:t('إعادة ضبط كل البيانات','Reset all data'),msg:t('سيُمسح كل ما أضفته أو غيّرته في النموذج (الطلبات والاقتراحات والتجارب والاستبيانات والإعدادات وغيرها)، ثم يعود النموذج إلى بياناته الأصلية من الصفحة الرئيسية. هل تريد المتابعة؟','Everything you added or changed in the prototype (requests, suggestions, experiences, surveys, settings and more) will be discarded and the prototype will return to its original data from the home page. Continue?'),ok:t('إعادة ضبط كل البيانات','Reset all data'),act:'resetAllGo',kind:'er'})};
-ACT.resetAllGo=function(){closeModal();try{if(location.hash)history.replaceState(null,'',location.pathname+location.search+(location.hash==='#community'?'#community':''))}catch(e){}try{doReload()}catch(e){toast(t('تعذّرت إعادة التحميل تلقائيًا. حدّث الصفحة يدويًا لإعادة ضبط البيانات.','Automatic reload failed. Refresh the page manually to reset the data.'))}};
+ACT.resetAllGo=function(){closeModal();try{localStorage.removeItem(PKEY);localStorage.removeItem('ncd_sso')}catch(e){}PLAST='';try{if(location.hash)history.replaceState(null,'',location.pathname+location.search+(location.hash==='#community'?'#community':''))}catch(e){}try{doReload()}catch(e){toast(t('تعذّرت إعادة التحميل تلقائيًا. حدّث الصفحة يدويًا لإعادة ضبط البيانات.','Automatic reload failed. Refresh the page manually to reset the data.'))}};
 ACT.simReset=function(){if(!S.simMin){toast(t('الوقت على وضعه الأصلي','Time is already at its original setting'));return}D.ws.forEach(function(w){if(w.preSim!==undefined){w.status=w.preSim;delete w.preSim}});svyUndoSim();stUndoSim();S.simMin=0;syncStatus();render();toast(t('تمت إعادة ضبط الوقت: ','Time reset: ')+nowTxt())};
 ACT.simAdd=function(d){S.simMin=(S.simMin||0)+(+d.m);syncStatus();render();toast(t('تم تقديم الوقت: ','Time advanced: ')+nowTxt())};
 function render(){if(S.route==='s-form'&&(!S.pgf||!S.modal)){var bk=S.pgf?S.pgf.back:'s-dash';S.pgf=null;S.modal=null;go(bk);return}
@@ -841,7 +841,7 @@ var V=VIEWS[S.route]||VIEWS.home;
 if(!S.tree)S.tree={};var vh=V();if(isStaff()&&/^s-/.test(S.route))vh=staffLayout(vh);
 var solo=S.route==='sso'||S.route==='login'||S.route==='nafath';
 document.getElementById('app').innerHTML=(solo?'':header())+'<main id="main">'+vh+'</main>'+((solo||isStaff()||S.route==='ndash')?'':(S.app==='community'?cfooter():footer()))+demoBar()+'<div id="modal"></div><div id="dpop"></div><div class="toast" id="toast" role="status" style="display:'+(S.toastTxt?'block':'none')+'">'+esc(S.toastTxt)+'</div>';
-renderModal();renderDp();lvlCheck();svyToast()}
+renderModal();renderDp();lvlCheck();svyToast();peopleSave()}
 function autoLink(){var l=document.getElementById('w-l');if(l&&l.tagName==='TEXTAREA'){l.style.height='auto';l.style.height=Math.max(44,l.scrollHeight+2)+'px'}}
 function renderModal(){var el=document.getElementById('modal');if(!el)return;if(!S.modal||S.modal.type==='pgf'){el.innerHTML='';if(window.svyToast)svyToast();return}var f=MODALS[S.modal.type];el.innerHTML='<div class="mb"><div class="md '+((S.modal.type==='cert'||S.modal.type==='badge')?'wide':(S.modal.type==='wsForm'||S.modal.type==='conForm'||S.modal.type==='wsRes'||S.modal.type==='evForm')?'form':(S.modal.type==='pplDet'||S.modal.type==='svyDet')?'wide':(S.modal.type==='pplCls')?'form':'')+'" role="dialog" aria-modal="true">'+f(S.modal.data)+'</div></div>';autoLink();if(window.svyToast)svyToast()}
 var VIEWS={},MODALS={};
@@ -1322,6 +1322,15 @@ return '<div class="nd-pg"><div class="nd-bc"><div class="wrap"><nav class="nd-b
 ndRecord()+
 '<h2 class="nd-st2">'+t('خدمات مخصصة لك ..','Services customised for you ..')+'</h2><div class="nd-sg">'+svc.map(ndSvc).join('')+'</div><div class="nd-dots" aria-hidden="true"><i></i></div>'+
 '<h2 class="nd-st2" style="margin-top:36px">'+t('أبرز الخدمات','Top services')+'</h2><div class="nd-tb" role="tablist"><button role="tab" aria-selected="true" class="on">'+t('الأكثر إستخداماً','Most used')+'</button><button role="tab" aria-selected="false" '+oos+'>'+t('الخدمات المفضلة','Favourite services')+'</button><button role="tab" aria-selected="false" '+oos+'>'+t('المضافة حديثاً','Recently added')+'</button></div><div class="nd-sg">'+top.map(ndSvc).join('')+'</div><div class="nd-dots" aria-hidden="true"><i></i></div></div>'+ndFooter()+'</div>'};
+
+/* shared registration state: registered people and their community profile are kept in the browser so every tab and every reload sees the same data */
+var PKEY='ncd_people',PLAST='';
+function peopleMerge(arr){if(!arr||!arr.length)return false;var ch=false;arr.forEach(function(sp){if(!sp||!sp.id)return;var ex=null;for(var i=0;i<D.people.length;i++){if(D.people[i].id===sp.id){ex=D.people[i];break}}
+if(ex){var a=JSON.stringify(ex),b=JSON.stringify(sp);if(a!==b){Object.keys(ex).forEach(function(k){if(!(k in sp))delete ex[k]});Object.keys(sp).forEach(function(k){ex[k]=sp[k]});ch=true}}else{D.people.push(sp);ch=true}});return ch}
+function peopleLoad(){try{var raw=localStorage.getItem(PKEY);if(!raw)return false;PLAST=raw;return peopleMerge(JSON.parse(raw))}catch(e){return false}}
+function peopleSave(){try{var raw=JSON.stringify(D.people);if(raw===PLAST)return;PLAST=raw;localStorage.setItem(PKEY,raw)}catch(e){}}
+window.addEventListener('storage',function(ev){if(ev.key!==PKEY||!ev.newValue)return;PLAST=ev.newValue;var ch=false;try{ch=peopleMerge(JSON.parse(ev.newValue))}catch(e){}if(ch&&!S.modal)render()});
+window.addEventListener('storage',function(ev){if(ev.key!=='ncd_out'||!ev.newValue||!isPart())return;S.user=null;S.resume=null;S.modal=null;go(S.app==='naama'?'nhome':'home');toast(t('تم تسجيل الخروج','Signed out'))});
 
 function needStaff(){return isStaff()?null:'<div class="wrap page"><div class="card pad center-card" style="text-align:center"><span class="icon-circ wr" style="margin:0 auto 12px">'+ic('lock','lg')+'</span><h2 class="pt">'+t('هذه الصفحة لموظفي فريق تجربة المستفيد','This page is for UX team staff')+'</h2><p class="ps">'+t('سجّل الدخول عبر الدخول الموحد (إتمام).','Sign in with the unified sign-in (Itmam).')+'</p><button class="btn pri" data-a="go" data-r="sso">'+t('الدخول الموحد','Unified sign-in')+'</button></div></div>'}
 function sHead(title,sub,btn){return '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px"><div><h1 class="pt" style="margin:0">'+title+'</h1><p class="ps" style="margin:4px 0 0">'+(sub||'')+'</p></div>'+(btn||'')+'</div>'}
@@ -1953,7 +1962,7 @@ var rv=D.sugg.filter(function(x){return x.reviewed})[0];
 if(rv){rv.impl=true;rv.implCid='cd_'+rv.id;var d=didPublish(rv,'تبسيط خطوة رفع المرفقات','بناءً على اقتراح من أحد المشاركين، أصبحت رسائل الخطأ عند رفع المرفقات تُبيّن الصيغ والأحجام المسموح بها قبل الإرسال، ما يقلل من إعادة المحاولة.');d.date='2026-11-12';d.views=265}})();
 
 ACT.lang=function(){L.v=L.v==='ar'?'en':'ar';render()};
-ACT.logout=function(){var st=isStaff();S.user=null;go(st?'sso':'home');toast(t('تم تسجيل الخروج','Signed out'))};
+ACT.logout=function(){var st=isStaff();if(!st){try{localStorage.setItem('ncd_out',String(Date.now()))}catch(e){}}S.user=null;go(st?'sso':'home');toast(t('تم تسجيل الخروج','Signed out'))};
 ACT.go=function(d){var r=d.r,p={};for(var k in d)if(k!=='r'&&k!=='a')p[k]=d[k];if(!r)return;if(r==='citem'&&d.id)cView(d.id);if(!isStaff()&&r.indexOf('s-')===0&&r!=='sso'){go('sso');return}go(r,p)};
 ACT.toast=function(d){toast(d.m)};
 ACT.scroll=function(d){var e=document.getElementById(d.t);if(e)e.scrollIntoView({behavior:'smooth'})};
@@ -1972,9 +1981,10 @@ window.addEventListener('scroll',function(){if(S.dp){S.dp=null;renderDp()}},true
 document.addEventListener('mousedown',function(ev){if(ev.target.closest&&ev.target.closest('.rtb .tb'))ev.preventDefault()});
 document.addEventListener('change',function(ev){if(/^tq-t-/.test(ev.target.id)){tpRead();render();return}if(/^wf-/.test(ev.target.id)){wfRead();wfRefresh();return}if(ev.target.id==='rq-w'){S.rw=ev.target.value;render();return}if(ev.target.id==='w-dk'){dkPick(ev.target.files&&ev.target.files[0]);ev.target.value='';return}if(ev.target.id==='sv-o'){S.sv.only=ev.target.checked;S.sv.p=1;svRefresh();return}var pm={'pp-t':'t','pp-c':'c','pp-r':'r','pp-l':'l','pp-i':'i'};if(pm[ev.target.id]){pplFilt()[pm[ev.target.id]]=ev.target.value;var tb=document.getElementById('pp-body');if(tb)tb.innerHTML=pplRows();return}if(ev.target.id==='w-ty'){var dj=document.getElementById('w-dj');if(dj){dj.closest('.fld').style.display=ev.target.value==='remote'?'':'none'}}if(ev.target.id==='sel-w'){S.sel=ev.target.value;render()}if(ev.target.id==='lv-f'){lvPick(ev.target.files&&ev.target.files[0])}});
 document.addEventListener('input',function(ev){var e=ev.target;if(e.id==='wf-q'||e.id==='wf-sv'){wfRead();wfRefresh();return}if(e.id==='w-l'){autoLink();return}if(e.id==='sv-q'){S.sv.q=e.value;S.sv.p=1;svRefresh();return}if(e.id==='pp-q'){pplFilt().q=e.value;var tb=document.getElementById('pp-body');if(tb)tb.innerHTML=pplRows();return}if(/^d[0-3]$/.test(e.id)){e.value=e.value.replace(/\D/g,'').slice(0,1);var i=+e.id[1];if(e.value&&i<3)document.getElementById('d'+(i+1)).focus()}});
+peopleLoad();
 if(location.hash==='#community'||location.hash==='#staff'){S.app='community';S.route='home'}
 if(location.hash==='#community'){var sso=null;try{sso=JSON.parse(localStorage.getItem('ncd_sso')||'null');localStorage.removeItem('ncd_sso')}catch(e){}
-if(sso&&sso.p){if(!D.people.some(function(x){return x.id===sso.p.id}))D.people.push(sso.p);S.user={role:'participant',pid:sso.p.id,name:sso.p.name,verified:true};if(!(sso.p.cats&&sso.p.cats.length)){S.resume={r:'home',p:{}};S.route='prof'}}}
+if(sso&&sso.p){if(!D.people.some(function(x){return x.id===sso.p.id}))D.people.push(sso.p);S.user={role:'participant',pid:sso.p.id,name:sso.p.name,verified:true};var sq=person(sso.p.id);if(!(sq&&sq.cats&&sq.cats.length)){S.resume={r:'home',p:{}};S.route='prof'}}}
 if(location.hash==='#staff'&&!isStaff())S.route='sso';
 window.addEventListener('hashchange',function(){if(location.hash==='#staff'&&!isStaff())go('sso')});
 render();
