@@ -589,6 +589,15 @@ button.badge{font:inherit;cursor:pointer;color:inherit}
 .nd-ch{flex-wrap:wrap}@media(max-width:640px){.nd-gc{white-space:normal}}
 
 .nr-g{display:grid;grid-template-columns:repeat(2,1fr);gap:0 14px}@media(max-width:640px){.nr-g{grid-template-columns:1fr}}
+.ntg{font-size:18px;font-weight:600;margin:22px 0 10px;color:var(--p800)}
+.ntr{border:1px solid var(--n200);border-radius:8px;margin-bottom:8px;background:#fff;overflow:hidden}
+.ntr.open{border-color:var(--n300)}
+.nth{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;background:#fff;border:0;cursor:pointer;text-align:start;font:inherit;color:inherit}
+.nth:hover,.ntr.open .nth{background:var(--n50)}
+.nth:focus-visible{outline:3px solid var(--p300);outline-offset:-3px}
+.ntt{font-size:16px;font-weight:600;line-height:24px}
+.nts{font-size:14px;line-height:22px;color:var(--n500);margin-top:2px}
+.nts b{font-weight:500;color:var(--n700)}
 </style></head><body><div id="app"></div><script>'use strict';
 var L={v:'ar'};
 function t(a,e){return L.v==='ar'?a:(e===undefined?a:e)}
@@ -1719,14 +1728,25 @@ function ntRead(k){var s=S.ntd||(S.ntd={}),d={tpl:val('nt-'+k+'-tpl'),h:[val('nt
 function ntCard(e){var k=e[0],d=ntDraft(k),tp=ntTpl(d.tpl),fixed=ntFx(k),svy=k==='survey',cnt=fixed?0:d.times;
 var tb=tp?'<div style="background:var(--n100);border:1px solid var(--n200);border-radius:8px;padding:12px 14px"><div style="white-space:pre-line">'+esc(tp.ar)+'</div><div dir="ltr" style="white-space:pre-line;margin-top:10px;padding-top:10px;border-top:1px dashed var(--n300);text-align:left">'+esc(tp.en)+'</div></div>':'<div class="alert in">'+ic('info')+t('اختر القالب ثم اضغط «عرض القالب».','Select a template, then press “Show template”.')+'</div>';
 var hs='';if(!fixed){for(var i=0;i<2;i++){if(i<cnt)hs+=field('nt-'+k+'-h'+i,(i?t('التذكير الثاني: ','Second reminder: '):t('التذكير الأول: ','First reminder: '))+(svy?t('بعد إرسال الاستبيان بـ (ساعة)','after the survey is sent (hours)'):t('قبل الموعد بـ (ساعة)','before the start (hours)')),{v:d.h[i]||'',mode:'numeric',ltr:1,req:1,max:3})}}
-return '<div style="border-top:1px solid var(--n200);padding-top:18px;margin-top:18px"><h3 style="margin:0 0 4px;font-size:18px">'+t(e[1],e[2])+'</h3><div class="help" style="margin:0 0 12px">'+t(e[3],e[4])+'</div>'+
+var body='<div id="nt-'+k+'-body" style="padding:4px 16px 16px;border-top:1px solid var(--n200)"><div class="help" style="margin:12px 0">'+t(e[3],e[4])+'</div>'+
 '<div class="grid2">'+field('nt-'+k+'-tpl',t('اسم القالب (من مركز الإشعارات)','Template name (from the Notification Center)'),{type:'select',v:d.tpl,req:1,opts:[['',t('اختر القالب','Select a template')]].concat(NTC.map(function(x){return [x.name,x.name]})),help:t('اختر اسم القالب من القوالب المتاحة في مركز الإشعارات. (محاكاة)','Select the template name from those available in the Notification Center. (Simulation)')})+
 '<div class="fld"><div class="l" style="visibility:hidden">.</div><button class="btn out" data-a="ntLook" data-k="'+k+'">'+ic('eye','sm')+t('عرض القالب','Show template')+'</button></div></div>'+
 '<div class="fld"><div class="l">'+t('نص القالب','Template text')+' <span class="tag gray">'+t('للعرض فقط','Read-only')+'</span></div>'+tb+'<div class="help">'+t('يُضاف رابط الورشة أو الاستبيان تلقائيًا بعد نص القالب.','The workshop or survey link is added automatically after the template text.')+'</div></div>'+
 (fixed?'<div class="alert in" style="margin-bottom:12px">'+ic('info')+t('يُرسل مرة واحدة عند بدء الورشة.','Sent once when the workshop starts.')+'</div>':'<div class="grid3">'+field('nt-'+k+'-times',t('عدد مرات التنبيه (حد أقصى 2)','Number of reminders (max 2)'),{type:'select',v:String(d.times),opts:[['0',t('بدون تذكير','No reminder')],['1',t('مرة واحدة','Once')],['2',t('مرتان','Twice')]]})+hs+'</div>')+
 '<div class="fld"><div class="l">'+t('قنوات التواصل','Communication channels')+' <span class="tag gray">'+t('للعرض فقط','Read-only')+'</span></div><div style="display:flex;gap:22px;flex-wrap:wrap">'+['app','comm','sms','email'].map(function(c){return '<label class="chk" style="font-size:15px"><input type="checkbox" checked disabled><span>'+t(NCH[c][0],NCH[c][1])+'</span></label>'}).join('')+'</div></div>'+
-'<button class="btn pri" data-a="ntSave" data-k="'+k+'">'+t('حفظ إعدادات هذا الإشعار','Save this notification')+'</button></div>'}
-function ntSection(){return '<div class="card pad" style="margin-bottom:16px"><h2 class="sec-t">'+t('إعدادات الإشعارات','Notification settings')+'</h2><div class="help" style="margin:0">'+t('تحدد هذه الإعدادات قالب النص وعدد مرات التنبيه وقنوات التواصل لكل نوع من الفعاليات. نصوص القوالب تُسترجع من مركز الإشعارات ولا تُعدَّل من هنا.','These settings define the text template, number of reminders and channels for each event type. Template texts are retrieved from the Notification Center and cannot be edited here.')+'</div>'+NTE.map(ntCard).join('')+'</div>'}
+'<button class="btn pri" data-a="ntSave" data-k="'+k+'">'+t('حفظ إعدادات هذا الإشعار','Save this notification')+'</button></div>';
+return ntRow(e,S.ntOpen===k,body)}
+function ntSum(e){var k=e[0],c=D.cfg.nt[k],tp=ntTpl(c.tpl),svy=k==='survey',p=[];
+p.push('<b>'+t('القالب:','Template:')+'</b> '+(tp?esc(tp.name):t('لم يُختر','Not selected')));
+if(ntFx(k))p.push(t('مرة واحدة عند بدء الورشة','Once when the workshop starts'));
+else if(!c.times)p.push(t('بدون تذكير','No reminder'));
+else{var h=c.hrs.slice(0,c.times);p.push((svy?t('بعد إرسال الاستبيان بـ ','After the survey is sent: '):t('قبل الموعد بـ ','Before the start: '))+h.join(t(' ثم ',' then '))+t(' ساعة',' h')+' ('+(c.times===1?t('مرة واحدة','once'):t('مرتان','twice'))+')')}
+p.push('<b>'+t('القنوات:','Channels:')+'</b> '+['app','comm','sms','email'].map(function(x){return t(NCH[x][0],NCH[x][1])}).join(t('، ',', ')));
+return p.join(' <span aria-hidden="true">·</span> ')}
+function ntRow(e,open,body){var k=e[0];return '<div class="ntr'+(open?' open':'')+'"><button type="button" class="nth" data-a="ntToggle" data-k="'+k+'" aria-expanded="'+(open?'true':'false')+'" aria-controls="nt-'+k+'-body"><span><span class="ntt">'+t(e[1],e[2])+'</span><div class="nts">'+ntSum(e)+'</div></span>'+ic(open?'chevu':'chevd')+'</button>'+(open?body:'')+'</div>'}
+var NTG=[['الورش الحضورية','Onsite workshops',['onsite','startOnsite']],['الورش عن بعد','Remote workshops',['remote','start']],['الاستبيانات','Surveys',['survey']]];
+ACT.ntToggle=function(d){var k=d.k;if(S.ntOpen)ntRead(S.ntOpen);S.ntOpen=S.ntOpen===k?null:k;render()};
+function ntSection(){return '<div class="card pad" style="margin-bottom:16px"><h2 class="sec-t">'+t('إعدادات الإشعارات','Notification settings')+'</h2><div class="help" style="margin:0">'+t('تحدد هذه الإعدادات قالب النص وعدد مرات التنبيه وقنوات التواصل لكل نوع من الفعاليات. نصوص القوالب تُسترجع من مركز الإشعارات ولا تُعدَّل من هنا.','These settings define the text template, number of reminders and channels for each event type. Template texts are retrieved from the Notification Center and cannot be edited here.')+'</div>'+NTG.map(function(g){return '<h3 class="ntg">'+t(g[0],g[1])+'</h3>'+g[2].map(function(k){return ntCard(NTE.filter(function(x){return x[0]===k})[0])}).join('')}).join('')+'</div>'}
 ACT.ntLook=function(d){var k=d.k;ntRead(k);clearErr();var tp=ntTpl(S.ntd[k].tpl);render();if(!tp)setErr('nt-'+k+'-tpl',S.ntd[k].tpl?t('لا يوجد قالب بهذا الاسم في مركز الإشعارات','No template with this name exists in the Notification Center'):t('هذا الحقل إلزامي','Required'))};
 ACT.ntSave=function(d){var k=d.k,e=NTE.filter(function(x){return x[0]===k})[0],x=ntRead(k),ok=true;clearErr();
 if(!ntTpl(x.tpl)){render();setErr('nt-'+k+'-tpl',x.tpl?t('لا يوجد قالب بهذا الاسم في مركز الإشعارات','No template with this name exists in the Notification Center'):t('هذا الحقل إلزامي','Required'));return}
@@ -1739,7 +1759,7 @@ var chg=[];if(c.tpl!==ntTpl(x.tpl).name)chg.push('القالب إلى «'+ntTpl(
 if(!ntFx(k)){if(c.times!==x.times)chg.push('عدد مرات التنبيه من '+c.times+' إلى '+x.times);if(x.times&&(c.hrs.slice(0,x.times).join()!==hrs.join()))chg.push('الساعات إلى '+hrs.join(' و '))}
 c.tpl=ntTpl(x.tpl).name;if(!ntFx(k)){c.times=x.times;if(x.times)c.hrs=hrs.concat(c.hrs.slice(hrs.length))}
 if(chg.length)aud('تعديل إعدادات إشعار «'+e[1]+'»: '+chg.join('، '));
-delete S.ntd[k];render();toast(t('تم حفظ إعدادات الإشعار','Notification settings saved'))};
+delete S.ntd[k];S.ntOpen=null;render();toast(t('تم حفظ إعدادات الإشعار','Notification settings saved'))};
 document.addEventListener('change',function(ev){var m=/^nt-(\w+)-times$/.exec(ev.target.id||'');if(m){ntRead(m[1]);render()}});
 
 /* staff forms as full pages (were modals) */
